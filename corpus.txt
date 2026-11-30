@@ -1,0 +1,45 @@
+Les réseaux de neurones et l'intelligence artificielle
+
+L'intelligence artificielle cherche à construire des programmes capables d'apprendre à partir des données. Au lieu d'écrire toutes les règles à la main, on fournit des exemples à un modèle, puis on ajuste ses paramètres pour qu'il réponde correctement. Un réseau de neurones est une suite de couches qui transforment progressivement les données. Chaque couche calcule une combinaison linéaire de ses entrées, puis applique une fonction d'activation. Sans activation, l'empilement de plusieurs couches resterait une simple transformation linéaire.
+
+Pendant l'entraînement, le modèle produit une prédiction. On compare cette prédiction à la valeur attendue grâce à une fonction de perte. Le calcul du gradient indique dans quelle direction modifier chaque paramètre pour réduire cette perte. L'optimiseur applique ensuite une petite correction. Cette boucle est répétée sur de nombreux exemples, époque après époque, jusqu'à ce que la perte se stabilise. Un bon modèle ne doit pas seulement réussir sur les données d'entraînement : il doit aussi généraliser à des données qu'il n'a jamais vues.
+
+Le surapprentissage apparaît lorsque le modèle mémorise les exemples au lieu de comprendre la structure des données. On le détecte en surveillant la perte sur un jeu de validation. Si la perte d'entraînement continue de baisser alors que la perte de validation remonte, il faut arrêter l'entraînement, réduire la taille du modèle, ajouter du dropout ou collecter davantage de données.
+
+Les séquences et la mémoire
+
+Beaucoup de données sont organisées en séquences : les phrases, la musique, les séries temporelles, les signaux. Pour les traiter, les réseaux récurrents lisent les éléments un par un et mettent à jour un état caché. Cet état caché joue le rôle d'une mémoire. Le même ensemble de paramètres est utilisé à chaque instant, ce qui permet de traiter des séquences de longueur variable.
+
+Les réseaux récurrents simples ont du mal à retenir une information lointaine. Pendant la rétropropagation à travers le temps, le gradient peut devenir très petit ou très grand. Les cellules LSTM ont été proposées pour résoudre ce problème. Elles possèdent une mémoire interne et trois portes : la porte d'oubli décide ce qu'il faut effacer, la porte d'entrée décide ce qu'il faut ajouter, et la porte de sortie décide ce qu'il faut montrer. Grâce à ces portes, le réseau peut conserver une information pendant de nombreuses étapes.
+
+Malgré ces progrès, les réseaux récurrents restent lents, car chaque étape dépend de la précédente. On ne peut pas calculer toutes les positions en même temps. Lorsque les textes deviennent longs, cette lecture séquentielle devient un véritable obstacle.
+
+L'attention et le Transformer
+
+Le Transformer a changé la manière de traiter les séquences. Au lieu de lire les mots un par un, il met directement en relation toutes les positions grâce au mécanisme d'attention. Pour chaque position, le modèle calcule une requête, une clé et une valeur. La requête exprime ce que la position recherche. La clé indique ce que chaque position propose. La valeur contient l'information à transmettre. Le produit scalaire entre une requête et une clé mesure leur compatibilité. Après division par la racine carrée de la dimension, une fonction softmax transforme ces scores en poids. La sortie est alors une moyenne pondérée des valeurs.
+
+L'attention multi-têtes répète ce calcul plusieurs fois en parallèle. Chaque tête peut apprendre un type de relation différent : une tête peut suivre l'accord entre le sujet et le verbe, une autre peut relier un pronom au nom qu'il remplace, une autre encore peut regarder les mots voisins. Les résultats des têtes sont ensuite concaténés et projetés.
+
+Comme l'attention ne connaît pas l'ordre des mots, on ajoute à chaque représentation un encodage de position. Cet encodage peut être fixe, construit avec des sinus et des cosinus, ou appris pendant l'entraînement. Chaque bloc du Transformer contient aussi un petit réseau à propagation avant, des connexions résiduelles et des normalisations. Les connexions résiduelles facilitent la circulation du gradient et permettent d'empiler de nombreux blocs.
+
+GPT et BERT
+
+Deux grandes familles de modèles sont nées du Transformer. Les modèles de type GPT utilisent le décodeur avec une attention causale. Chaque position ne peut regarder que le passé. Le modèle apprend à prédire le mot suivant, puis il génère un texte en ajoutant un mot après l'autre. La température contrôle la diversité de la génération : une température basse rend le texte prudent et répétitif, une température élevée le rend plus varié mais aussi plus fragile.
+
+Les modèles de type BERT utilisent l'encodeur avec une attention bidirectionnelle. Pendant le préentraînement, on masque certains mots et le modèle doit les retrouver en regardant à la fois le contexte de gauche et le contexte de droite. BERT produit d'excellentes représentations pour la classification, la recherche d'information ou l'extraction d'entités, mais il n'est pas conçu pour générer un long texte mot après mot.
+
+Les modèles génératifs
+
+Un modèle discriminatif apprend à séparer des classes. Un modèle génératif apprend la distribution des données et peut produire de nouveaux exemples. L'autoencodeur compresse une image dans un espace latent, puis la reconstruit. L'autoencodeur variationnel impose à cet espace latent de suivre une loi normale, ce qui permet de tirer un point au hasard et de générer une image nouvelle. Les réseaux antagonistes génératifs mettent en compétition un générateur, qui fabrique des images, et un discriminateur, qui tente de reconnaître les fausses. Les modèles de diffusion apprennent à retirer progressivement le bruit d'une image : en partant d'un bruit pur, ils construisent une image réaliste étape par étape.
+
+La recherche augmentée par la génération
+
+Un grand modèle de langage connaît beaucoup de choses, mais ses connaissances s'arrêtent à la date de son entraînement et il peut inventer des réponses. La recherche augmentée par la génération apporte une solution. On découpe les documents en fragments, on calcule pour chacun un vecteur appelé embedding, puis on stocke ces vecteurs dans une base vectorielle. Lorsqu'un utilisateur pose une question, on cherche les fragments les plus proches, et on les donne au modèle avec la question. Le modèle répond alors en s'appuyant sur des sources vérifiables qu'il peut citer.
+
+Un système multimodal traite à la fois du texte et des images. Un modèle comme CLIP projette les textes et les images dans le même espace vectoriel. Une phrase qui décrit une figure se retrouve proche de cette figure. On peut donc rechercher une image avec une question écrite, ou retrouver des passages de texte à partir d'une image.
+
+Un agent va encore plus loin. Il ne se contente pas de répondre : il raisonne, choisit un outil, observe le résultat, puis décide de l'étape suivante. Ce cycle de raisonnement, d'action et d'observation permet de décomposer une demande complexe en plusieurs recherches. Un bon agent reste prudent : il cite ses sources, signale ce qu'il ne sait pas et demande une validation humaine avant toute action importante.
+
+Bonnes pratiques
+
+Pour construire un modèle fiable, il faut d'abord comprendre les données. On sépare toujours un jeu d'entraînement, un jeu de validation et un jeu de test. On normalise les données avec les statistiques du seul entraînement. On compare le modèle à une référence simple avant de conclure qu'il est utile. On fixe les graines aléatoires pour rendre les expériences reproductibles. Enfin, on documente les choix, les résultats et les limites, car un modèle n'est utile que si l'on sait quand on peut lui faire confiance.
